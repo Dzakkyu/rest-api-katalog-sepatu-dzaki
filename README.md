@@ -138,6 +138,13 @@ Import koleksi `postman/Shoe Catalog API.postman_collection.json`, jalankan serv
 
 Koleksi mencakup 18 skenario wajib beserta pemeriksaan status dan response. Simpan screenshot hasil eksekusi Postman di `screenshots/` sebelum pengumpulan. Pastikan screenshot tidak menampilkan token atau password asli.
 
+## Bukti pengujian alternatif
+
+Selain Postman, seluruh 18 skenario juga diuji langsung melalui HTTP menggunakan `fetch` bawaan Node.js. Hasil pengujian menunjukkan `18/18 HTTP scenarios passed`.
+
+- `screenshots/Node-fetch-test-results.txt` berisi keluaran pengujian.
+- `screenshots/Node-fetch-test-results.jpeg` adalah screenshot hasil pengujian.
+
 ## Struktur utama
 
 - `app/Models/Shoe.php` dan migration `create_shoes_table`
