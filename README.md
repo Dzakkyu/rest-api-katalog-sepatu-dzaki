@@ -136,14 +136,7 @@ php artisan test --compact
 
 Import koleksi `postman/Shoe Catalog API.postman_collection.json`, jalankan server dan seeder terlebih dahulu, lalu jalankan request secara berurutan menggunakan Collection Runner. Koleksi membuat email uji unik untuk setiap run dan mengisi token/ID dari response secara otomatis.
 
-Koleksi mencakup 18 skenario wajib beserta pemeriksaan status dan response. Simpan screenshot hasil eksekusi Postman di `screenshots/` sebelum pengumpulan. Pastikan screenshot tidak menampilkan token atau password asli.
-
-## Bukti pengujian alternatif
-
-Selain Postman, seluruh 18 skenario juga diuji langsung melalui HTTP menggunakan `fetch` bawaan Node.js. Hasil pengujian menunjukkan `18/18 HTTP scenarios passed`.
-
-- `screenshots/Node-fetch-test-results.txt` berisi keluaran pengujian.
-- `screenshots/Node-fetch-test-results.jpeg` adalah screenshot hasil pengujian.
+Koleksi mencakup 18 skenario wajib beserta pemeriksaan status dan response. Bukti hasil pengujian disimpan sebagai `screenshots/1.png` sampai `screenshots/18.png`, masing-masing sesuai urutan skenario Postman. Pastikan screenshot tidak menampilkan token atau password asli.
 
 ## Struktur utama
 
