@@ -1,0 +1,19 @@
+$kind: http-request
+method: GET
+order: 18000
+description: |-
+  **Profil setelah logout** - `GET /api/profile`
+
+  - **Auth:** Bearer token `{{token}}` yang sudah dihapus pada request 17.
+  - **Body:** tidak ada.
+  - **Respons yang diharapkan:** `401 Unauthorized` karena token sudah tidak berlaku.
+  - **Prasyarat:** jalankan setelah request 17.
+url: '{{baseUrl}}/api/profile'
+headers:
+  - key: 'Accept'
+    value: 'application/json'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Token setelah logout tidak dapat digunakan - 401', () => pm.response.to.have.status(401));

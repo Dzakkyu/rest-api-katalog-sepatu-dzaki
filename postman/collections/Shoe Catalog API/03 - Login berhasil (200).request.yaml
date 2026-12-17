@@ -1,0 +1,31 @@
+$kind: http-request
+method: POST
+order: 3000
+description: |-
+  **Login pengguna** - `POST /api/login`
+
+  - **Auth:** tidak diperlukan (No Auth).
+  - **Body (JSON):** `email` (wajib), `password` (wajib), `device_name` (opsional, nama token; default `postman`).
+  - **Respons sukses:** `200 OK` dengan `message`, `data.user` (`id`, `name`, `email`), dan `data.token` (Sanctum plain-text token baru).
+  - **Test:** token disimpan ke variabel `token`.
+  - **Prasyarat:** akun dari request 01 sudah ada.
+url: '{{baseUrl}}/api/login'
+headers:
+  - key: 'Accept'
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{email}}",
+      "password": "{{password}}",
+      "device_name": "Postman"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Login berhasil - 200', () => pm.response.to.have.status(200));
+      pm.collectionVariables.set('token', pm.response.json().data.token);

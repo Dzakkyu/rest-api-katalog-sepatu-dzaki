@@ -1,0 +1,31 @@
+$kind: http-request
+method: POST
+order: 2000
+description: |-
+  **Registrasi dengan email yang sudah terdaftar** - `POST /api/register`
+
+  - **Auth:** tidak diperlukan (No Auth).
+  - **Body (JSON):** `name`, `email` (sama dengan email dari request 01), `password`, `password_confirmation`.
+  - **Respons yang diharapkan:** `422 Unprocessable Entity` dengan objek `errors.email` karena email sudah dipakai (aturan `unique:users,email`).
+  - **Prasyarat:** request 01 sudah dijalankan agar variabel `email` terisi.
+url: '{{baseUrl}}/api/register'
+headers:
+  - key: 'Accept'
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "name": "Dzaki Ainur Ridho",
+      "email": "{{email}}",
+      "password": "{{password}}",
+      "password_confirmation": "{{password}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Email duplikat ditolak - 422', () => pm.response.to.have.status(422));
+      pm.expect(pm.response.json().errors).to.have.property('email');

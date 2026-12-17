@@ -1,0 +1,28 @@
+$kind: http-request
+method: POST
+order: 8000
+description: |-
+  **Tambah sepatu dengan token** - `POST /api/shoes`
+
+  - **Auth:** wajib Bearer token (`{{token}}`, diwarisi dari koleksi).
+  - **Body (JSON):** `brand` (wajib, string, maks 100), `type` (wajib, string, maks 100), `size` (wajib, integer 20-50).
+  - **Respons sukses:** `201 Created` dengan `data` sepatu baru (`id`, `brand`, `type`, `size`, `created_at`, `updated_at`).
+  - **Test:** menyimpan `data.id` ke variabel `createdShoeId` untuk request 10, 11, 13, dan 14.
+url: '{{baseUrl}}/api/shoes'
+headers:
+  - key: 'Accept'
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "brand": "Nike",
+      "type": "Air Max Postman",
+      "size": 42
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Tambah dengan token berhasil - 201', () => pm.response.to.have.status(201));
+      pm.collectionVariables.set('createdShoeId', pm.response.json().data.id);

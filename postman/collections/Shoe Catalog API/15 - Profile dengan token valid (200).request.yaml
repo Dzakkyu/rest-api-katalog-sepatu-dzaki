@@ -1,0 +1,19 @@
+$kind: http-request
+method: GET
+order: 15000
+description: |-
+  **Profil pengguna terautentikasi** - `GET /api/profile`
+
+  - **Auth:** wajib Bearer token (`{{token}}`, diwarisi dari koleksi).
+  - **Body:** tidak ada.
+  - **Respons sukses:** `200 OK` dengan `data.user` (`id`, `name`, `email`). Test memastikan `email` sama dengan variabel `email`.
+url: '{{baseUrl}}/api/profile'
+headers:
+  - key: 'Accept'
+    value: 'application/json'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Profile dengan token valid berhasil - 200', () => pm.response.to.have.status(200));
+      pm.expect(pm.response.json().data.user.email).to.eql(pm.collectionVariables.get('email'));

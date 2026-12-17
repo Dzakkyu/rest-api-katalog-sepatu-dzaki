@@ -1,0 +1,25 @@
+$kind: http-request
+method: GET
+order: 5000
+description: |-
+  **Menampilkan seluruh sepatu** - `GET /api/shoes`
+
+  - **Auth:** tidak diperlukan (endpoint publik).
+  - **Body:** tidak ada.
+  - **Respons sukses:** `200 OK` dengan `data` berupa array sepatu (`id`, `brand`, `type`, `size`, `created_at`, `updated_at`) terurut berdasarkan `id`.
+  - **Test:** memastikan array tidak kosong dan menyimpan `id` sepatu pertama ke variabel `detailShoeId`.
+  - **Prasyarat:** `php artisan migrate --seed` sudah dijalankan.
+url: '{{baseUrl}}/api/shoes'
+headers:
+  - key: 'Accept'
+    value: 'application/json'
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Daftar sepatu berhasil - 200', () => pm.response.to.have.status(200));
+      const shoes = pm.response.json().data;
+      pm.expect(shoes.length).to.be.greaterThan(0);
+      pm.collectionVariables.set('detailShoeId', shoes[0].id);

@@ -1,0 +1,38 @@
+$kind: http-request
+method: POST
+order: 1000
+description: |-
+  **Registrasi pengguna baru** - `POST /api/register`
+
+  - **Auth:** tidak diperlukan (No Auth).
+  - **Body (JSON):** `name` (wajib, maks 255), `email` (wajib, valid, unik), `password` (wajib, min 8), `password_confirmation` (wajib, sama dengan `password`).
+  - **Pre-request:** membuat email unik `dzaki.<timestamp>@example.test` dan menyimpannya ke variabel `email`.
+  - **Respons sukses:** `201 Created` dengan `data.user` (`id`, `name`, `email`) dan `data.token`.
+  - **Test:** token disimpan ke variabel `token` untuk request berikutnya.
+url: '{{baseUrl}}/api/register'
+headers:
+  - key: 'Accept'
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "name": "Dzaki Ainur Ridho",
+      "email": "{{email}}",
+      "password": "{{password}}",
+      "password_confirmation": "{{password}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.collectionVariables.set('email', `dzaki.${Date.now()}@example.test`);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Registrasi berhasil - 201', () => pm.response.to.have.status(201));
+      const body = pm.response.json();
+      pm.collectionVariables.set('token', body.data.token);
+      pm.collectionVariables.set('email', body.data.user.email);

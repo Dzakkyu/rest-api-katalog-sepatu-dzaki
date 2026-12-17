@@ -1,0 +1,20 @@
+$kind: http-request
+method: GET
+order: 12000
+description: |-
+  **Akses sepatu dengan ID yang tidak ada** - `GET /api/shoes/999999999`
+
+  - **Auth:** tidak diperlukan (endpoint publik).
+  - **Body:** tidak ada.
+  - **Respons yang diharapkan:** `404 Not Found` karena sepatu dengan ID tersebut tidak tersedia.
+url: '{{baseUrl}}/api/shoes/999999999'
+headers:
+  - key: 'Accept'
+    value: 'application/json'
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('ID yang tidak tersedia menghasilkan 404', () => pm.response.to.have.status(404));

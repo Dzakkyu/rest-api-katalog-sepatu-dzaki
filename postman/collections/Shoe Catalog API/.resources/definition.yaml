@@ -1,0 +1,93 @@
+$kind: collection
+description: |-
+  # Shoe Catalog API
+
+  Koleksi pengujian untuk **REST API Katalog Sepatu** (Laravel + Laravel Sanctum). Koleksi ini berisi **18 skenario** yang mencakup registrasi, login, CRUD data sepatu, endpoint profil, dan logout, termasuk skenario negatif (401, 404, 422).
+
+  ## Tujuan
+
+  - Memverifikasi seluruh endpoint API katalog sepatu sesuai instruksi tugas.
+  - Memastikan endpoint terproteksi hanya dapat diakses dengan Bearer token Sanctum yang valid.
+  - Setiap request memiliki script test otomatis yang memeriksa status code (dan sebagian isi respons).
+
+  ## Prasyarat
+
+  1. Jalankan migrasi dan seeder agar tabel dan data sepatu awal tersedia:
+     ```bash
+     php artisan migrate --seed
+     ```
+  2. Jalankan server Laravel (mis. `php artisan serve` atau Laravel Herd) sehingga API dapat diakses di `{{baseUrl}}` (default `http://127.0.0.1:8000`).
+  3. Seeder wajib berhasil karena request 05 dan 06 membutuhkan minimal satu data sepatu.
+
+  ## Variabel Koleksi
+
+  | Variabel | Nilai Awal | Keterangan |
+  |---|---|---|
+  | `baseUrl` | `http://127.0.0.1:8000` | URL dasar server API. Ubah jika server berjalan di host/port lain. |
+  | `email` | _(kosong)_ | Diisi otomatis oleh request 01 (format `dzaki.<timestamp>@example.test`). |
+  | `password` | `Password123!` | Password untuk registrasi dan login. |
+  | `token` | _(kosong)_ | Bearer token Sanctum, diisi otomatis oleh request 01 dan 03. |
+  | `invalidToken` | `invalid-token-for-testing` | Token palsu untuk skenario 16. |
+  | `detailShoeId` | _(kosong)_ | ID sepatu pertama dari daftar, diisi otomatis oleh request 05. |
+  | `createdShoeId` | _(kosong)_ | ID sepatu yang dibuat pada request 08, dipakai oleh request 10, 11, 13, dan 14. |
+
+  ## Alur Autentikasi (Sanctum Bearer Token)
+
+  1. **Registrasi** (`POST /api/register`) atau **Login** (`POST /api/login`) mengembalikan `data.token`.
+  2. Script test menyimpan token ke variabel koleksi `token`.
+  3. Koleksi memakai auth tingkat koleksi **Bearer Token** dengan nilai `{{token}}`, sehingga request terproteksi otomatis mengirim header `Authorization: Bearer <token>`.
+  4. Request publik (register, login, GET sepatu) dan skenario negatif memakai `No Auth` agar tidak mengirim token.
+  5. **Logout** (`POST /api/logout`) menghapus token yang sedang dipakai, sehingga request berikutnya dengan token yang sama menghasilkan `401`.
+
+  Semua request mengirim header `Accept: application/json` agar error Laravel dikembalikan dalam format JSON.
+
+  ## Urutan Menjalankan
+
+  Jalankan **berurutan dari 01 sampai 18** (mis. lewat Collection Runner dengan 1 iterasi). Urutan penting karena request saling bergantung:
+
+  - 01 membuat akun dan mengisi `email` serta `token`; 02, 03, dan 04 memakai `email` tersebut.
+  - 05 mengisi `detailShoeId` untuk request 06.
+  - 08 mengisi `createdShoeId` untuk request 10, 11, 13, dan 14.
+  - 17 menghapus token sehingga 18 harus dijalankan setelahnya.
+
+  ## Daftar 18 Skenario
+
+  | No | Skenario | Endpoint | Status Diharapkan |
+  |---|---|---|---|
+  | 01 | Registrasi berhasil | `POST /api/register` | 201 |
+  | 02 | Registrasi email duplikat | `POST /api/register` | 422 |
+  | 03 | Login berhasil | `POST /api/login` | 200 |
+  | 04 | Login password salah | `POST /api/login` | 401 |
+  | 05 | Menampilkan seluruh sepatu | `GET /api/shoes` | 200 |
+  | 06 | Menampilkan detail sepatu | `GET /api/shoes/{id}` | 200 |
+  | 07 | Tambah sepatu tanpa token | `POST /api/shoes` | 401 |
+  | 08 | Tambah sepatu dengan token | `POST /api/shoes` | 201 |
+  | 09 | Tambah data tidak valid dengan token | `POST /api/shoes` | 422 |
+  | 10 | PUT seluruh atribut dengan token | `PUT /api/shoes/{id}` | 200 |
+  | 11 | PATCH sebagian atribut dengan token | `PATCH /api/shoes/{id}` | 200 |
+  | 12 | ID tidak tersedia | `GET /api/shoes/999999999` | 404 |
+  | 13 | Hapus sepatu dengan token | `DELETE /api/shoes/{id}` | 204 |
+  | 14 | Akses sepatu setelah dihapus | `GET /api/shoes/{id}` | 404 |
+  | 15 | Profile dengan token valid | `GET /api/profile` | 200 |
+  | 16 | Profile dengan token palsu | `GET /api/profile` | 401 |
+  | 17 | Logout | `POST /api/logout` | 200 |
+  | 18 | Profile setelah logout | `GET /api/profile` | 401 |
+
+  ## Aturan Validasi Data Sepatu
+
+  - `brand`: wajib, string, maksimal 100 karakter.
+  - `type`: wajib, string, maksimal 100 karakter.
+  - `size`: wajib, integer, antara 20 dan 50.
+  - Untuk `PATCH`, minimal salah satu field harus dikirim.
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+variables:
+  baseUrl: http://127.0.0.1:8000
+  email: ""
+  password: Password123!
+  token: ""
+  invalidToken: invalid-token-for-testing
+  detailShoeId: ""
+  createdShoeId: ""

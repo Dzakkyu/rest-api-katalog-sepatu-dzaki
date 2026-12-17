@@ -1,0 +1,28 @@
+$kind: http-request
+method: POST
+order: 7000
+description: |-
+  **Tambah sepatu tanpa token** - `POST /api/shoes`
+
+  - **Auth:** endpoint ini memerlukan Bearer token, tetapi request ini sengaja memakai No Auth.
+  - **Body (JSON):** `brand`, `type`, `size` (data valid).
+  - **Respons yang diharapkan:** `401 Unauthorized` (`Unauthenticated.`) dan tidak ada data yang dibuat.
+url: '{{baseUrl}}/api/shoes'
+headers:
+  - key: 'Accept'
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "brand": "Nike",
+      "type": "Air Max",
+      "size": 42
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Tambah tanpa token ditolak - 401', () => pm.response.to.have.status(401));

@@ -1,0 +1,18 @@
+$kind: http-request
+method: POST
+order: 17000
+description: |-
+  **Logout** - `POST /api/logout`
+
+  - **Auth:** wajib Bearer token (`{{token}}`, diwarisi dari koleksi).
+  - **Body:** tidak ada.
+  - **Respons sukses:** `200 OK` dengan pesan `Logout berhasil.` Token yang sedang dipakai dihapus dari server sehingga tidak dapat dipakai lagi.
+url: '{{baseUrl}}/api/logout'
+headers:
+  - key: 'Accept'
+    value: 'application/json'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Logout berhasil - 200', () => pm.response.to.have.status(200));

@@ -1,0 +1,26 @@
+$kind: http-request
+method: PATCH
+order: 11000
+description: |-
+  **Ubah sebagian atribut sepatu (PATCH)** - `PATCH /api/shoes/{{createdShoeId}}`
+
+  - **Auth:** wajib Bearer token (`{{token}}`, diwarisi dari koleksi).
+  - **Path:** `createdShoeId` diisi oleh request 08.
+  - **Body (JSON):** hanya field yang diubah, di sini `size` = `44`. Minimal satu dari `brand`, `type`, `size` harus dikirim.
+  - **Respons sukses:** `200 OK` dengan `data` sepatu terbaru (test memastikan `size` = `44`).
+url: '{{baseUrl}}/api/shoes/{{createdShoeId}}'
+headers:
+  - key: 'Accept'
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "size": 44
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('PATCH sebagian atribut berhasil - 200', () => pm.response.to.have.status(200));
+      pm.expect(pm.response.json().data.size).to.eql(44);

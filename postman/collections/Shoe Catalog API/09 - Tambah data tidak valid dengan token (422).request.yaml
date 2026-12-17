@@ -1,0 +1,27 @@
+$kind: http-request
+method: POST
+order: 9000
+description: |-
+  **Tambah sepatu dengan data tidak valid** - `POST /api/shoes`
+
+  - **Auth:** wajib Bearer token (`{{token}}`, diwarisi dari koleksi).
+  - **Body (JSON):** `brand`, `type`, dan `size` bernilai `99` (di luar rentang 20-50).
+  - **Respons yang diharapkan:** `422 Unprocessable Entity` dengan `errors.size`.
+url: '{{baseUrl}}/api/shoes'
+headers:
+  - key: 'Accept'
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "brand": "Nike",
+      "type": "Air Max",
+      "size": 99
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Data tidak valid ditolak - 422', () => pm.response.to.have.status(422));
+      pm.expect(pm.response.json().errors).to.have.property('size');

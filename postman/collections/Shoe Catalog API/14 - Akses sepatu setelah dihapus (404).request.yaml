@@ -1,0 +1,20 @@
+$kind: http-request
+method: GET
+order: 14000
+description: |-
+  **Akses sepatu setelah dihapus** - `GET /api/shoes/{{createdShoeId}}`
+
+  - **Auth:** tidak diperlukan (endpoint publik).
+  - **Body:** tidak ada.
+  - **Respons yang diharapkan:** `404 Not Found` karena sepatu sudah dihapus pada request 13.
+url: '{{baseUrl}}/api/shoes/{{createdShoeId}}'
+headers:
+  - key: 'Accept'
+    value: 'application/json'
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Sepatu yang dihapus menghasilkan 404', () => pm.response.to.have.status(404));

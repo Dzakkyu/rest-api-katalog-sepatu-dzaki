@@ -1,0 +1,23 @@
+$kind: http-request
+method: GET
+order: 16000
+description: |-
+  **Profil dengan token palsu** - `GET /api/profile`
+
+  - **Auth:** Bearer token dengan nilai `{{invalidToken}}` (token tidak valid, sengaja).
+  - **Body:** tidak ada.
+  - **Respons yang diharapkan:** `401 Unauthorized` (`Unauthenticated.`).
+url: '{{baseUrl}}/api/profile'
+headers:
+  - key: 'Accept'
+    value: 'application/json'
+auth:
+  type: bearer
+  credentials:
+    - key: 'token'
+      value: '{{invalidToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Profile dengan token palsu ditolak - 401', () => pm.response.to.have.status(401));

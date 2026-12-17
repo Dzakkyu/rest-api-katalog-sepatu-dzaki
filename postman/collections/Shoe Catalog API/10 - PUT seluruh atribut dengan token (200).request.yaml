@@ -1,0 +1,28 @@
+$kind: http-request
+method: PUT
+order: 10000
+description: |-
+  **Ubah seluruh atribut sepatu (PUT)** - `PUT /api/shoes/{{createdShoeId}}`
+
+  - **Auth:** wajib Bearer token (`{{token}}`, diwarisi dari koleksi).
+  - **Path:** `createdShoeId` diisi oleh request 08.
+  - **Body (JSON):** `brand`, `type`, `size` - ketiganya **wajib** pada PUT (`size` integer 20-50).
+  - **Respons sukses:** `200 OK` dengan `data` sepatu terbaru (test memastikan `type` = `Ultraboost`).
+url: '{{baseUrl}}/api/shoes/{{createdShoeId}}'
+headers:
+  - key: 'Accept'
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "brand": "Adidas",
+      "type": "Ultraboost",
+      "size": 43
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('PUT seluruh atribut berhasil - 200', () => pm.response.to.have.status(200));
+      pm.expect(pm.response.json().data.type).to.eql('Ultraboost');

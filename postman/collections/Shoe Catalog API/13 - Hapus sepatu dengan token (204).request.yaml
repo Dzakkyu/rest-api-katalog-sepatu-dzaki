@@ -1,0 +1,19 @@
+$kind: http-request
+method: DELETE
+order: 13000
+description: |-
+  **Hapus sepatu** - `DELETE /api/shoes/{{createdShoeId}}`
+
+  - **Auth:** wajib Bearer token (`{{token}}`, diwarisi dari koleksi).
+  - **Path:** `createdShoeId` diisi oleh request 08.
+  - **Body:** tidak ada.
+  - **Respons sukses:** `204 No Content` (tanpa body).
+url: '{{baseUrl}}/api/shoes/{{createdShoeId}}'
+headers:
+  - key: 'Accept'
+    value: 'application/json'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Hapus dengan token berhasil - 204', () => pm.response.to.have.status(204));
